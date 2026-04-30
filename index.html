@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="요양기관 맞춤형 업무 관리 프로그램 구축 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+    .text-xs { font-size: 1rem !important; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>요양기관 맞춤형 업무 관리 프로그램 구축 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">요양기관 맞춤형 업무 관리 프로그램 구축</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <main class="min-w-0">
+
+        <!-- PAGE: Home -->
+        <div id="page-home" class="page-section active space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">요양기관 맞춤형 업무 관리 프로그램 구축</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">은행·카드 거래 내역 자동 수집부터 복식부기 전표 자동 생성까지, 수기 회계 입력을 제거하는 요양기관 전용 SaaS 플랫폼. 핀테크 외부 API 연동·복식부기 회계 엔진·시니어 케어 도메인 경험을 결합해 60일 1차 MVP를 안정적으로 딜리버리합니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">22,500,000원 (VAT 별도)</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">60일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">웹 / ERP</span>
+              <a href="https://www.wishket.com/project/154898/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">프로젝트 분석, 핵심 요구사항 정리, 제안 포인트</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">항목별 비용 산출 근거 및 상세 견적</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능별 개발 공수(man-day) 산출 내역</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능 요구사항 정의서, 사용자 정의, 기술 제약</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">단계별 마일스톤 및 산출물 일정표</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">유사 프로젝트 수행 경험 및 기술 스택</p>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">22+</p>
+              <p class="mt-1 text-sm text-slate-500">금융·회계 SaaS 도메인 모듈 (Series-B)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">15+</p>
+              <p class="mt-1 text-sm text-slate-500">외부 금융 API 연동 경험 (P2P Funding)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">98</p>
+              <p class="mt-1 text-sm text-slate-500">복식부기 회계 모델 운영 경험 (Life3)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">133K</p>
+              <p class="mt-1 text-sm text-slate-500">시니어 케어 SaaS LOC (Harmony Link)</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- PAGE: 프로젝트 소개 -->
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>은행·카드 거래 내역 자동 수집부터 복식부기 전표 자동 생성까지, 수기 회계 입력을 제거하는 요양기관 전용 SaaS 플랫폼. 핀테크 외부 API 연동·복식부기 회계 엔진·시니어 케어 도메인 경험을 결합해 60일 1차 MVP를 안정적으로 딜리버리합니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/154898/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">요양기관 맞춤형 업무 관리 프로그램 구축</a></td></tr>
+                <tr><td>카테고리</td><td>웹 / PC 프로그램 / ERP</td></tr>
+                <tr><td>제안 금액</td><td>22,500,000원 (VAT 별도)</td></tr>
+                <tr><td>제안 기간</td><td>60일 (계약 체결 후 즉시 시작)</td></tr>
+                <tr><td>핵심 기술</td><td>Next.js · NestJS · MySQL · 오픈뱅킹 API · AWS KMS · Docker</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li><strong>재무회계 자동화 (1차 핵심)</strong> — 인증서·사업자·계좌·법인카드 등록 → 거래 내역 자동 수집 → 거래처/계정과목 매핑 → 복식부기 전표(결의서) 자동 생성·관리</li>
+                <li><strong>이지케어 벤치마킹 수준의 사용성</strong> — 수기 입력 작업 최소화, 회계 비전문가도 검토·승인만으로 전표 마감 가능한 UX</li>
+                <li><strong>금융 데이터 자동 수집</strong> — 오픈뱅킹·계좌통합조회·카드사 매입 데이터 등 다중 채널 API 연동, 인증서 보관과 토큰 갱신 안정성 확보</li>
+                <li><strong>복식부기 정합성</strong> — 차변/대변 자동 분개, 거래처·계정과목 마스터, 전표 수정/삭제 시 감사 로그</li>
+                <li><strong>플랫폼 운영 기능</strong> — 회원(요양기관) 관리, 요금제·서비스 상태 관리, 사용량/시스템 현황 대시보드</li>
+                <li><strong>확장형 아키텍처</strong> — 추후 급여·세무·4대보험 모듈 부착 가능한 모듈형 도메인 분리, 멀티테넌트 데이터 격리</li>
+                <li><strong>지원 디바이스</strong> — PC Web 반응형 (필요 시 PC 프로그램 패키징 옵션 제안)</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <ol>
+                <li><strong>핀테크 외부 API 연동 실전 경험</strong> — P2P 크라우드펀딩 플랫폼에서 NICE KYC 3종, 가상계좌 자동화(Seyfert/PayGate), 15+ 외부 금융 API를 직접 연동·운영한 이력. 인증서 보관·토큰 갱신·재시도/백오프·예외 트랜잭션 처리 패턴을 그대로 이식할 수 있습니다.</li>
+                <li><strong>복식부기 회계 엔진 직접 구축</strong> — Web3 마켓플레이스(Life3)에서 포인트·토큰의 모든 이동을 차변/대변으로 기록하는 금융급 복식부기 원장과 Kafka 이벤트 기반 회계 엔진을 설계·운영. 거래 내역 → 전표 자동 생성 로직을 검증된 패턴으로 구현합니다.</li>
+                <li><strong>요양·시니어 케어 도메인 이해</strong> — 노인 주간보호센터 통합 관리 플랫폼(Harmony Link, 133K+ LOC, 6개월)을 풀스택으로 수행. 종사자·관리자·보호자 RBAC, 멀티테넌트 시설 관리, 전자서명 기반 컴플라이언스 등 본 프로젝트와 동일한 사용자 환경을 깊이 이해합니다.</li>
+                <li><strong>금융 SaaS 권한·보안 표준 적용</strong> — VC 펀드 관리 SaaS(Series-B)에서 적용한 JWT + 2FA + IP 화이트리스트 + GeoIP + DLP의 5중 보안 패턴을 본 프로젝트 규모에 맞춰 단순화·이식. 인증서·계좌 정보 등 민감 데이터는 KMS 암호화로 보호합니다.</li>
+                <li><strong>모듈형 확장 아키텍처</strong> — 1차 회계 모듈을 도메인 경계가 명확한 NestJS 모듈러 모놀리스로 구성. 추후 급여·세무·4대보험 모듈 추가 시 동일 패턴으로 부착 가능하도록 데이터 모델·이벤트 버스 설계.</li>
+              </ol>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Next.js 14</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">React 18</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TypeScript</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TailwindCSS</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">MUI v5</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">NestJS 10</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TypeORM</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">MySQL 8</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Redis</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">BullMQ (Job Queue)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">오픈뱅킹 API</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">카드 매입 연동</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS (EC2/RDS/S3/KMS)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Docker</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">GitHub Actions</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion / Google Docs</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Figma</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 견적서 -->
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적서는 1차 MVP(재무회계 자동화 + 공통/관리자 기능) 스코프 기준으로 산출되었습니다. 추후 확장 과업(급여·세무·4대보험)은 별도 협의·견적 대상입니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td>요양기관 맞춤형 업무 관리 프로그램 구축</td></tr>
+                <tr><td>제안 금액</td><td><strong>22,500,000원 (VAT 별도)</strong></td></tr>
+                <tr><td>제안 기간</td><td>60일 (계약 체결 후 즉시 시작)</td></tr>
+                <tr><td>견적 유효기간</td><td>제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>단가</th><th>금액</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획</td><td>요구사항 정의서, 기능 명세서, 화면 설계서(스토리보드), 데이터 모델·계정과목 마스터 설계</td><td>1식</td><td>-</td><td>3,200,000원</td></tr>
+                  <tr><td>디자인</td><td>UI/UX 디자인 시스템, 관리자/운영자 대시보드 화면, 거래내역·전표 화면 (Figma 원본 제공)</td><td>1식</td><td>-</td><td>2,800,000원</td></tr>
+                  <tr><td>프론트엔드</td><td>PC Web 반응형 화면 개발 (관리자/운영자/플랫폼 어드민)</td><td>1식</td><td>-</td><td>5,400,000원</td></tr>
+                  <tr><td>백엔드</td><td>인증·권한, 마스터 관리, 외부 금융 API 연동, 거래내역 정규화, 복식부기 전표 엔진, 요금제·통계 API</td><td>1식</td><td>-</td><td>7,200,000원</td></tr>
+                  <tr><td>외부 API 연동</td><td>오픈뱅킹·계좌통합조회·카드사 매입 데이터 연동, 인증서 보관(KMS), 토큰 갱신 스케줄러</td><td>1식</td><td>-</td><td>1,800,000원</td></tr>
+                  <tr><td>인프라/DevOps</td><td>AWS 환경 구성(EC2/RDS/S3/KMS), Docker, GitHub Actions CI/CD, 백업·모니터링</td><td>1식</td><td>-</td><td>1,300,000원</td></tr>
+                  <tr><td>QA/배포</td><td>회계 정합성 검증, 외부 API 연동 시나리오 QA, UAT 지원, 운영 환경 배포</td><td>1식</td><td>-</td><td>800,000원</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="4">합계 (VAT 별도)</th><th>22,500,000원</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <ul>
+                <li>1차 MVP 스코프(재무회계 자동화 + 공통/관리자 기능) 기준 총 공수 약 43 M/D 산정</li>
+                <li>유사 프로젝트(핀테크 외부 API 연동, 복식부기 회계 엔진, 요양 도메인 SaaS) 수행 경험 기반 효율적 진행 반영</li>
+                <li>외부 금융 API(오픈뱅킹/카드사) 연동 리스크 버퍼 포함</li>
+                <li>VAT 별도, 견적 유효기간 30일</li>
+              </ul>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>요구사항 정의서, 기능 명세서, 화면 설계서(스토리보드)</li>
+                <li>UI/UX 디자인 원본 파일 (Figma)</li>
+                <li>개발 소스 코드 일체 (프론트엔드 + 백엔드 + 인프라 IaC 스크립트)</li>
+                <li>API 명세서, DB 스키마, 배포 가이드, 운영 매뉴얼</li>
+                <li>1개월 무상 하자 보수 (정상 사용 중 발생한 결함)</li>
+                <li>운영 환경 초기 배포 (1회)</li>
+              </ul>
+
+              <h2>불포함 사항</h2>
+              <ul>
+                <li>서버 호스팅 비용 (AWS 등) — 클라이언트 계정 사용 권장</li>
+                <li>도메인·SSL 인증서 구매 비용</li>
+                <li>외부 유료 API 사용료 (오픈뱅킹·계좌통합조회·카드 매입 데이터 사용 수수료)</li>
+                <li>공인인증서·금융 인증서 발급 비용</li>
+                <li>하자 보수 기간 이후 유지보수·기능 추가 (별도 계약)</li>
+                <li>추후 확장 과업: 급여 관리·세무·4대보험 모듈 (별도 협의·견적)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 공수계산서 -->
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>1차 MVP 스코프 기준 기능별 개발 공수(Man-Day) 산출 내역입니다. 외부 API 연동·복식부기 회계 엔진의 복잡도를 반영했습니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>공수 (M/D)</th><th>비율</th></tr>
+                <tr><td>기획/설계</td><td>7 M/D</td><td>16%</td></tr>
+                <tr><td>UI/UX 디자인</td><td>7 M/D</td><td>16%</td></tr>
+                <tr><td>프론트엔드</td><td>10 M/D</td><td>23%</td></tr>
+                <tr><td>백엔드</td><td>13 M/D</td><td>30%</td></tr>
+                <tr><td>인프라/DevOps</td><td>3 M/D</td><td>7%</td></tr>
+                <tr><td>QA/배포</td><td>3 M/D</td><td>7%</td></tr>
+                <tr><th>합계</th><th>43 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수</h2>
+              <table>
+                <thead>
+                  <tr><th>기능</th><th>세부 작업</th><th>담당</th><th>공수 (M/D)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="2">기본 정보 설정</td><td>인증서 등록·보관 (KMS), 사업자 정보 CRUD, 계좌·법인카드 등록 API</td><td>백엔드</td><td>2.0</td></tr>
+                  <tr><td>인증서 등록·계좌/카드 등록 화면, 검증 UX</td><td>프론트엔드</td><td>1.5</td></tr>
+                  <tr><td rowspan="2">금융 데이터 자동 수집</td><td>오픈뱅킹·계좌통합조회·카드 매입 데이터 연동, 토큰 갱신 스케줄러, 재시도·백오프</td><td>백엔드</td><td>4.0</td></tr>
+                  <tr><td>수집 진행률·상태 모니터링 화면</td><td>프론트엔드</td><td>1.0</td></tr>
+                  <tr><td rowspan="2">거래 내역 편집·관리</td><td>거래 내역 정규화, 거래처·계정과목 매핑 규칙 엔진, 일괄 편집 API</td><td>백엔드</td><td>2.5</td></tr>
+                  <tr><td>거래 내역 리스트·상세·일괄 편집 화면</td><td>프론트엔드</td><td>2.0</td></tr>
+                  <tr><td rowspan="2">자동 전표(결의서) 생성·관리</td><td>복식부기 분개 엔진, 전표 자동 생성·조회·수정·삭제 API, 감사 로그</td><td>백엔드</td><td>2.5</td></tr>
+                  <tr><td>전표(결의서) 리스트·상세·승인 화면</td><td>프론트엔드</td><td>2.0</td></tr>
+                  <tr><td rowspan="2">회원·서비스 관리</td><td>요양기관 회원 CRUD, 요금제·서비스 상태 관리, 권한·테넌트 격리</td><td>백엔드</td><td>1.5</td></tr>
+                  <tr><td>플랫폼 어드민 — 회원/요금제 관리 화면</td><td>프론트엔드</td><td>1.5</td></tr>
+                  <tr><td rowspan="2">통계·모니터링</td><td>회원별 사용량·시스템 현황 집계 API, 리포트 캐시</td><td>백엔드</td><td>0.5</td></tr>
+                  <tr><td>대시보드 차트·KPI 카드 화면</td><td>프론트엔드</td><td>1.0</td></tr>
+                  <tr><td>인증/권한·공통</td><td>로그인·세션, RBAC, 공통 컴포넌트, 다국어 기반</td><td>풀스택</td><td>1.0</td></tr>
+                  <tr><td>기획/설계</td><td>요구사항 정의서, 기능 명세서, 화면 설계서, 데이터 모델·계정과목 마스터 설계</td><td>기획</td><td>7.0</td></tr>
+                  <tr><td>UI/UX 디자인</td><td>디자인 시스템, 화면 디자인 (Figma)</td><td>디자이너</td><td>7.0</td></tr>
+                  <tr><td>인프라/DevOps</td><td>AWS 환경 구성, CI/CD, 백업·모니터링</td><td>DevOps</td><td>3.0</td></tr>
+                  <tr><td>QA/배포</td><td>회계 정합성 QA, 외부 API 연동 QA, UAT, 운영 배포</td><td>QA</td><td>3.0</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준 (주말 보정 적용)</li>
+                <li>버퍼 약 15% 포함 (외부 API 연동 리스크 반영)</li>
+                <li>유사 프로젝트(핀테크 외부 API 연동, 복식부기 회계 엔진, 요양 도메인 SaaS) 수행 경험 기반 효율적 개발</li>
+                <li>달력 기준 60일 = 약 43 M/D × (7/5) ≒ 60일 (기획·디자인·개발·QA 순차 진행 + 일부 병렬화)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: PRD -->
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>1차 MVP 범위로 한정한 요구사항 정의서입니다. 추후 확장 과업은 별도 PRD로 분리합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>요양기관은 입·출금, 카드 결제, 청구·정산 등 복잡한 회계 업무를 수기로 처리하면서 입력 오류와 시간 소모가 누적되고 있습니다. 본 프로젝트는 은행·카드 거래 내역을 자동 수집해 복식부기 전표를 자동 생성하는 핵심 기능을 1차로 구축하여, 이지케어 솔루션 수준의 사용성을 확보하고 회계 비전문가도 검토·승인만으로 마감할 수 있는 환경을 제공하는 것을 목표로 합니다.</p>
+              <p>장기적으로 급여·세무·4대보험 모듈을 부착해 요양기관 종합 업무 관리 솔루션으로 확장합니다. 이를 위해 1차 단계부터 도메인 경계가 명확한 모듈형 아키텍처를 채택합니다.</p>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>요양기관 회계 담당자</td><td>가맹된 요양기관에서 일일 회계를 마감하는 사용자</td><td>인증서·계좌·카드 등록, 거래 내역 검토·수정, 전표 승인</td></tr>
+                  <tr><td>요양기관 관리자</td><td>요양기관의 운영·결재 책임자</td><td>회계 보고서 조회, 사용자·권한 관리, 결재 승인</td></tr>
+                  <tr><td>플랫폼 운영자</td><td>SaaS 본사의 운영 담당자</td><td>회원(요양기관) 관리, 요금제·서비스 상태 관리, 사용량 모니터링</td></tr>
+                  <tr><td>플랫폼 관리자</td><td>SaaS 본사의 시스템·정책 책임자</td><td>전체 정책 설정, 통계·시스템 현황 대시보드, 외부 API 키 관리</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+              <h3>3.1 기본 정보 설정</h3>
+              <ul>
+                <li><strong>[필수]</strong> 인증서 등록·갱신·삭제 (KMS 암호화 저장)</li>
+                <li><strong>[필수]</strong> 사업자 정보(상호·사업자등록번호·주소·대표자) 등록·수정</li>
+                <li><strong>[필수]</strong> 은행 계좌 등록 (계좌번호·은행코드·예금주 검증)</li>
+                <li><strong>[필수]</strong> 법인카드 등록 (카드번호·카드사·소유 사업자 매핑)</li>
+                <li><strong>[필수]</strong> 계좌·카드 활성/비활성 상태 토글</li>
+              </ul>
+              <h3>3.2 금융 데이터 자동 수집</h3>
+              <ul>
+                <li><strong>[필수]</strong> 오픈뱅킹·계좌통합조회 API를 통한 입출금 내역 자동 수집</li>
+                <li><strong>[필수]</strong> 카드 매입 데이터 자동 수집 (카드사·여신금융협회 채널)</li>
+                <li><strong>[필수]</strong> 일/주 단위 정기 수집 스케줄러 + 수동 즉시 수집</li>
+                <li><strong>[필수]</strong> 토큰 만료·갱신 자동 처리, 실패 시 재시도/백오프</li>
+                <li><strong>[필수]</strong> 수집 진행률·상태·실패 사유 모니터링 UI</li>
+              </ul>
+              <h3>3.3 거래 내역 편집·관리</h3>
+              <ul>
+                <li><strong>[필수]</strong> 수집 거래 내역 리스트 (기간·계좌·카드·금액 필터)</li>
+                <li><strong>[필수]</strong> 거래처 자동 매칭 (적요·키워드 규칙 + 사용자 학습)</li>
+                <li><strong>[필수]</strong> 계정과목 매핑 (요양기관 표준 계정과목 마스터 제공)</li>
+                <li><strong>[필수]</strong> 일괄 편집·일괄 매핑 적용</li>
+                <li><strong>[선택]</strong> 첨부 증빙(영수증·세금계산서) 업로드 연결</li>
+              </ul>
+              <h3>3.4 자동 전표(결의서) 생성·관리</h3>
+              <ul>
+                <li><strong>[필수]</strong> 편집된 거래 내역 기반 복식부기 분개 자동 생성</li>
+                <li><strong>[필수]</strong> 전표(결의서) 조회·수정·삭제·승인</li>
+                <li><strong>[필수]</strong> 전표 변경 이력 감사 로그</li>
+                <li><strong>[필수]</strong> 기간별 전표 일괄 마감 처리</li>
+                <li><strong>[선택]</strong> 전표 PDF/엑셀 내보내기</li>
+              </ul>
+              <h3>3.5 회원·서비스 관리 (플랫폼 어드민)</h3>
+              <ul>
+                <li><strong>[필수]</strong> 요양기관 회원 CRUD, 가입/탈퇴 처리</li>
+                <li><strong>[필수]</strong> 요금제 등록·수정, 회원별 요금제 적용</li>
+                <li><strong>[필수]</strong> 서비스 상태(활성·정지·만료) 관리</li>
+                <li><strong>[필수]</strong> 멀티테넌트 데이터 격리</li>
+              </ul>
+              <h3>3.6 통계·모니터링</h3>
+              <ul>
+                <li><strong>[필수]</strong> 회원별 사용량(거래 건수·전표 건수·API 호출량) 집계</li>
+                <li><strong>[필수]</strong> 시스템 현황 (외부 API 응답·실패율·작업 큐 상태)</li>
+                <li><strong>[필수]</strong> 일·월 단위 트렌드 차트</li>
+              </ul>
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>성능</td><td>거래내역 리스트 1만 건 기준 응답 1초 이내, API 평균 응답 300ms 이하</td></tr>
+                  <tr><td>보안</td><td>HTTPS 강제, JWT + 세션 만료, AWS KMS 인증서·민감정보 암호화, RBAC, IP 화이트리스트(관리자)</td></tr>
+                  <tr><td>가용성</td><td>월 가용성 99.5% 목표, 일 1회 자동 백업, 7일 PITR</td></tr>
+                  <tr><td>회계 정합성</td><td>복식부기 차변/대변 합계 일치 검증, 전표 변경 감사 로그 100%</td></tr>
+                  <tr><td>확장성</td><td>NestJS 모듈러 모놀리스, 도메인 경계 분리로 추후 마이크로서비스 분할 가능</td></tr>
+                  <tr><td>다국어</td><td>한국어 1차, i18n 구조 준비 (영문은 추후 옵션)</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li>지원 디바이스: PC Web 반응형 (PC 프로그램 패키징은 옵션, 별도 협의)</li>
+                <li>외부 금융 API: 오픈뱅킹(금융결제원), 계좌통합조회, 카드사/여신금융협회 매입 데이터 — 클라이언트 명의 API 키 발급 전제</li>
+                <li>인증서: 공인인증서·금융인증서·기업용 인증서 등 — 발급은 클라이언트 부담</li>
+                <li>호스팅: AWS 권장 (클라이언트 계정 사용 권장)</li>
+                <li>법적 컴플라이언스: 개인정보보호법·전자금융거래법 준수, 회계 데이터 5년 보관</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>급여 관리 모듈 (추후 확장 과업)</li>
+                <li>세무·4대보험 신고/연동 (추후 확장 과업)</li>
+                <li>장기요양보험 청구·수가 정산 (별도 도메인)</li>
+                <li>국세청 홈택스 직접 신고 자동화</li>
+                <li>모바일 네이티브 앱 (1차는 웹 반응형까지)</li>
+                <li>다국어(영문·중문 등) 완전 지원</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 일정 -->
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 60일 기준 단계별 마일스톤 및 산출물을 제안합니다. 외부 API 연동·복식부기 검증을 위한 충분한 QA 기간을 포함했습니다.</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1: 기획·설계</td><td>Day 1–9</td><td>요구사항 정의서, 기능 명세서, 화면 설계서, 데이터 모델·계정과목 마스터</td></tr>
+                  <tr><td>Phase 2: UI/UX 디자인</td><td>Day 7–18</td><td>Figma 디자인 시스템, 핵심 화면 디자인 원본</td></tr>
+                  <tr><td>Phase 3: 핵심 기능 개발</td><td>Day 14–42</td><td>인증·권한, 마스터 등록, 외부 API 연동, 거래 내역, 자동 전표 엔진</td></tr>
+                  <tr><td>Phase 4: 운영 기능 개발</td><td>Day 38–50</td><td>플랫폼 어드민, 요금제·통계 대시보드</td></tr>
+                  <tr><td>Phase 5: QA·UAT·배포</td><td>Day 48–60</td><td>회계 정합성 QA, 외부 API 시나리오 QA, UAT 지원, 운영 환경 배포</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">기획·설계</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 1–9</p>
+                <p class="text-sm leading-7 text-slate-600">요구사항 정의 워크숍 → 사용자 유형·권한·플로우 확정 → 화면 설계서(스토리보드) 작성 → 데이터 모델·계정과목 마스터·복식부기 분개 규칙 설계</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 요구사항 정의서, 기능 명세서, 화면 설계서(스토리보드), ERD, API 초안, 계정과목 마스터</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">UI/UX 디자인</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 7–18 (기획과 일부 병렬)</p>
+                <p class="text-sm leading-7 text-slate-600">디자인 시스템(컬러·타이포·컴포넌트) → 거래내역·전표·대시보드 핵심 화면 → 플랫폼 어드민 화면 → 반응형 가이드</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: Figma 디자인 시스템, 화면 디자인 원본 파일, 컴포넌트 라이브러리</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">핵심 기능 개발</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 14–42</p>
+                <p class="text-sm leading-7 text-slate-600">인증·권한·테넌트 → 인증서/사업자/계좌/카드 마스터 → 오픈뱅킹·카드 매입 데이터 연동 → 거래내역 정규화·매핑 → 복식부기 분개 엔진 → 전표 CRUD·승인·감사 로그</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 백엔드 API, 프론트엔드 화면, 외부 API 연동 어댑터, 분개 엔진, 단위 테스트</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4</p>
+                <h4 class="text-base font-semibold text-slate-900">운영 기능 개발</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 38–50</p>
+                <p class="text-sm leading-7 text-slate-600">플랫폼 어드민(회원·요금제·서비스 상태) → 사용량/시스템 현황 집계 API → 통계·모니터링 대시보드</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 플랫폼 어드민 화면·API, 통계 대시보드, 운영 매뉴얼 초안</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 5</p>
+                <h4 class="text-base font-semibold text-slate-900">QA·UAT·배포</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 48–60</p>
+                <p class="text-sm leading-7 text-slate-600">회계 정합성 QA(차변/대변·전표 마감) → 외부 API 연동 시나리오 QA(실패·재시도·중복) → UAT 지원 → 운영 환경 최종 배포·인수인계</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: QA 결과 보고서, UAT 체크리스트, 배포 가이드, 운영 매뉴얼, 소스 코드 일체</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 기획·설계 완료</td><td>Day 9</td><td>요구사항 정의서·화면 설계서·ERD 클라이언트 승인</td></tr>
+                  <tr><td>M2: 디자인 1차 확정</td><td>Day 18</td><td>핵심 화면 디자인 원본 클라이언트 승인</td></tr>
+                  <tr><td>M3: 외부 API 연동 PoC</td><td>Day 28</td><td>오픈뱅킹·카드 매입 데이터 1건 이상 자동 수집·DB 적재 검증</td></tr>
+                  <tr><td>M4: 자동 전표 엔진 알파</td><td>Day 42</td><td>샘플 거래 내역 → 복식부기 전표 자동 생성·차변/대변 합계 일치 검증</td></tr>
+                  <tr><td>M5: 운영 기능 완료</td><td>Day 50</td><td>플랫폼 어드민·통계 대시보드 클라이언트 검수</td></tr>
+                  <tr><td>M6: UAT 완료·운영 배포</td><td>Day 60</td><td>UAT 통과, 운영 환경 정상 동작, 인수인계 문서 전달</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅</td><td>Zoom / Google Meet</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 + 문서</td><td>단계 완료 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues</td><td>상시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 포트폴리오 -->
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 직접적으로 매칭되는 세 가지 핵심 경험 — (1) 요양·시니어 케어 도메인 SaaS, (2) 핀테크 외부 금융 API 연동·KYC, (3) 복식부기 회계 엔진·이벤트 기반 자산 관리 — 을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">22+</p>
+              <p class="mt-1 text-sm text-slate-500">금융·회계 SaaS 도메인 모듈 (Series-B)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">15+</p>
+              <p class="mt-1 text-sm text-slate-500">외부 금융 API 연동 경험 (P2P Funding)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">98</p>
+              <p class="mt-1 text-sm text-slate-500">복식부기 회계 모델 운영 경험 (Life3)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">133K</p>
+              <p class="mt-1 text-sm text-slate-500">시니어 케어 SaaS LOC (Harmony Link)</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">B2B SaaS · 헬스케어</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">노인 주간보호센터 통합 관리 플랫폼 (Harmony Link)</h3>
+              <p class="mt-1 text-sm text-slate-400">시니어 케어 SaaS · 약 6개월 · 100% 참여</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>노인 주간보호센터의 돌봄 기록·투약 관리·보호자 소통·AI 건강분석을 통합한 멀티플랫폼 관리 시스템. 종사자·관리자·보호자가 각각의 역할로 단일 시스템에서 협업합니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>돌봄 기록·투약 관리·식단·일정·출석 디지털화</li>
+                  <li>전자서명 기반 투약의뢰서로 법적 컴플라이언스 확보</li>
+                  <li>OpenAI 연동 AI 건강 분석</li>
+                  <li>멀티테넌트 다중 시설 통합 관리, RBAC 6 역할</li>
+                  <li>140+ API 엔드포인트, 6개 플랫폼 (Android/iOS/Web/Desktop)</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <ul>
+                  <li><strong>동일한 사용자 환경(요양기관)</strong> — 종사자·관리자·외부 이해관계자(보호자/플랫폼 운영자) 분리, 운영 워크플로우 이해도 매우 높음</li>
+                  <li><strong>멀티테넌트 SaaS 아키텍처</strong> — 본 프로젝트 회원(요양기관)별 데이터 격리·요금제 관리에 그대로 적용 가능</li>
+                  <li><strong>컴플라이언스·감사 로그</strong> — 전자서명·감사 로그 패턴을 회계 전표 변경 이력에 이식</li>
+                </ul>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS 10</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js 13</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">TypeScript</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL 8</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS CDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">CASL RBAC</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">핀테크 · 외부 API 연동</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">P2P 크라우드펀딩 플랫폼 (P2P Funding)</h3>
+              <p class="mt-1 text-sm text-slate-400">핀테크 · UI/UX 리뉴얼 + 외부 API 연동 운영 · 100% 참여</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>P2P 분할 투자·KYC·가상계좌·크론 자동화로 구성된 핀테크 플랫폼. 15+ 외부 금융 API와 80+ 데이터 엔티티, 330+ API 패턴을 운영했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>NICE KYC 3종(CheckPlus·SafeKey·NPAC) 본인 인증</li>
+                  <li>가상계좌 자동화 (Seyfert·PayGate 연동)</li>
+                  <li>4종 대출 유형 분할 투자, 정산·이체 자동화</li>
+                  <li>3개 크론잡 — 정산·만기·연체 자동 처리</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <ul>
+                  <li><strong>외부 금융 API 연동 패턴 그대로 이식</strong> — 인증서 보관, 토큰 갱신, 재시도/백오프, 트랜잭션 멱등성 등 본 프로젝트 오픈뱅킹·카드사 연동에 즉시 적용 가능</li>
+                  <li><strong>KYC·민감정보 보호</strong> — 사업자·계좌 정보 등 민감 데이터 암호화·접근제어 패턴 보유</li>
+                  <li><strong>스케줄러·운영 자동화</strong> — 일/주 정기 거래 내역 수집 스케줄러 설계에 그대로 활용</li>
+                </ul>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Django</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Python</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NICE KYC</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Seyfert/PayGate</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS S3</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Cron Jobs</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">복식부기 회계 엔진</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">디지털 자산 마켓플레이스 (Life3)</h3>
+              <p class="mt-1 text-sm text-slate-400">복식부기 회계 + 이벤트 기반 자산 정합성 · 약 8개월 · 100% 참여</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>NFT·토큰·포인트 거래를 단일 플랫폼에서 처리하면서 모든 자산 이동을 차변/대변으로 기록하는 복식부기 원장과 Kafka 이벤트 드리븐 회계 시스템을 구축했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>복식부기 디지털 자산 회계(차변/대변 100% 추적, 감사 가능)</li>
+                  <li>Apache Kafka 이벤트 드리븐 마이크로서비스 4개</li>
+                  <li>Sequelize 모델 98개, API 60+, 크론 잡 8개</li>
+                  <li>AWS KMS 하드웨어 보안 키 관리</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <ul>
+                  <li><strong>복식부기 분개 엔진 직접 구현 경험</strong> — 거래 내역 → 자동 분개 → 전표 생성 → 정합성 검증 패턴을 본 프로젝트 회계 자동화에 그대로 적용</li>
+                  <li><strong>이벤트 기반 비동기 처리</strong> — 외부 API 수집 → 정규화 → 분개 → 전표 생성을 단계별 이벤트로 분리해 안정성·재처리 용이성 확보</li>
+                  <li><strong>금융급 보안</strong> — KMS 기반 키·인증서 보관 패턴을 인증서 자동 보관에 이식</li>
+                </ul>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Node.js 20</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Express</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">PostgreSQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Kafka</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Sequelize</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS KMS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js Admin</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">참고 — VC 펀드 SaaS</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">투자조합 관리 올인원 플랫폼 (Series-B)</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B SaaS · 핀테크 · 약 14개월 · 100% 참여</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>VC 업계의 펀드 라이프사이클 관리·전자결재·VICS 규제 보고를 단일 시스템에 통합한 B2B SaaS. 22개 도메인 모듈, 80+ 엔티티, 200+ API 엔드포인트.</p>
+                <h4>본 프로젝트와의 유사점</h4>
+                <ul>
+                  <li><strong>모듈러 모놀리스 아키텍처</strong> — 본 프로젝트 추후 확장(급여·세무·4대보험)을 모듈로 부착하는 구조에 그대로 적용</li>
+                  <li><strong>5중 보안 + 감사 로그</strong> — 회계 데이터 보호·접근 통제·감사 추적 표준 패턴 보유</li>
+                  <li><strong>요금제·테넌트·운영 어드민</strong> — 플랫폼 운영자/관리자 분리, 요금제·서비스 상태 관리 UI 패턴 확보</li>
+                </ul>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS 10</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js 13</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">2FA</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">CASL RBAC</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 요양기관 맞춤형 업무 관리 프로그램 구축 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      updatePageNav(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
